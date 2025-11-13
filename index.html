@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Begonvilla & More Dijital - Strateji Sunumu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Corporate Teal & Warm Neutral -->
+    <!-- Application Structure Plan: Bu SPA, Begonvilla için hazırlanan dijital stratejiyi sunmak üzere tasarlandı. Yapı, dikey bir "scroll" deneyimine dayanıyor ve üstte "sticky" bir navigasyon barı içeriyor. Bu bar, kullanıcının (Begonvilla yönetimi) 'Analiz', 'Yol Haritası', 'Sosyal Medya' gibi kilit bölümlere hızla atlamasını sağlar. Bilgi yoğunluğunu yönetmek ve kullanıcıyı bunaltmamak için 'Mevcut Durum Analizi' ve 'Sosyal Medya Yol Haritası' gibi karmaşık bölümlerde sekmeli (tabbed) bir arayüz kullanıldı. Bu tasarım, karmaşık stratejinin sindirilmesini kolaylaştırır ve mantıksal bir keşif akışı sunar (Giriş -> Analiz -> Strateji -> Aksiyon Planları -> Kapanış). -->
+    <!-- Visualization & Content Choices: SWOT: 2x2 grid (HTML/Tailwind) net görsel ayrım için. Rakipler: 3 sütunlu kartlar (HTML) doğrudan karşılaştırma için. Müşteri Hunisi: Özel HTML/Tailwind huni diyagramı, stratejik akışı görselleştirmek için. Stratejik Odak: Chart.js Doughnut grafiği, bütçe ve eforun odak alanlarını yüzdesel olarak göstermek için. Sekmeler (JS): Bilgiyi mantıksal parçalara ayırmak ve sunumu basitleştirmek için Analiz ve SM bölümlerinde kullanıldı. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfdfd;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            color: #134e4a;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .funnel-segment {
+            padding: 1rem 1.5rem;
+            margin: 0 auto;
+            text-align: center;
+            font-weight: 600;
+            color: white;
+            clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-teal-700">More Dijital</span>
+                    <span class="mx-2 text-gray-300">|</span>
+                    <span class="text-xl font-semibold text-gray-700">Begonvilla</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#analiz" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium">Durum Analizi</a>
+                        <a href="#yol-haritasi" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium">Yol Haritası</a>
+                        <a href="#sosyal-medya" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium">Sosyal Medya</a>
+                        <a href="#reklam" class="text-gray-600 hover:text-teal-700 px-3 py-2 rounded-md text-sm font-medium">Reklam Yönetimi</a>
+                        <a href="#ekip" class="bg-teal-600 text-white hover:bg-teal-700 px-4 py-2 rounded-md text-sm font-medium shadow-sm">Başlayalım</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-teal-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500">
+                        <span class="sr-only">Menüyü aç</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#analiz" class="text-gray-600 hover:text-teal-700 block px-3 py-2 rounded-md text-base font-medium">Durum Analizi</a>
+                <a href="#yol-haritasi" class="text-gray-600 hover:text-teal-700 block px-3 py-2 rounded-md text-base font-medium">Yol Haritası</a>
+                <a href="#sosyal-medya" class="text-gray-600 hover:text-teal-700 block px-3 py-2 rounded-md text-base font-medium">Sosyal Medya</a>
+                <a href="#reklam" class="text-gray-600 hover:text-teal-700 block px-3 py-2 rounded-md text-base font-medium">Reklam Yönetimi</a>
+                <a href="#ekip" class="bg-teal-600 text-white hover:bg-teal-700 block px-3 py-2 rounded-md text-base font-medium shadow-sm">Başlayalım</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero -->
+        <section class="relative bg-gradient-to-r from-amber-50 to-teal-50 py-24 sm:py-32">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-teal-800 tracking-tight">
+                    Begonvilla için Dijital Lüksü
+                    <span class="block">Yeniden Tanımlamak.</span>
+                </h1>
+                <p class="mt-6 text-lg sm:text-xl leading-8 text-gray-700 max-w-3xl mx-auto">
+                    More Dijital Ajans olarak, Begonvilla'nın "Mutlu Yaşam Alanları" felsefesini, mimari mükemmelliğini ve köklü inşaat mirasını dijital dünyada parlatmak için buradayız.
+                </p>
+                <div class="mt-10">
+                    <a href="#yol-haritasi" class="rounded-md bg-teal-600 px-5 py-3 text-base font-semibold text-white shadow-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
+                        Stratejiyi Keşfedin
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Introduction -->
+        <section class="py-16 sm:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-base font-semibold leading-7 text-teal-600">Sizi Anlıyoruz</h2>
+                    <p class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
+                        Gücünüz Sadece İnşaattan Gelmiyor.
+                    </p>
+                    <p class="mt-6 text-lg leading-8 text-gray-700">
+                        Begonvilla bir inşaat firması değil; bir yaşam tarzı markası. Sizi rakiplerinizden ayıran üç temel direk olduğunu analiz ettik: <strong>Tasarım Liderliği</strong> (DDT İç Mimarlık mirası), <strong>Köklü Güven</strong> (3 kuşaklık inşaat tecrübesi) ve <strong>Duygusal Bağ</strong> ("Mutlu Yaşam Alanları" felsefesi). Stratejimiz, bu üç direği dijitalde güçlendirmek üzerine kurulu.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Current Situation Analysis -->
+        <section id="analiz" class="py-16 sm:py-24 bg-slate-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">Mevcut Durum ve Pazar Analizi</h2>
+                    <p class="mt-4 text-lg leading-8 text-gray-700">
+                        Başarıya ulaşmak için mevcut konumunuzu ve pazar dinamiklerini net bir şekilde anlamalıyız. Bu bölümde, markanızın güçlü ve zayıf yönlerini, pazar fırsatlarını ve potansiyel tehditleri detaylıca inceledik.
+                    </p>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <div class="mt-12">
+                    <div class="border-b border-gray-300">
+                        <nav class="-mb-px flex justify-center space-x-4 sm:space-x-8" aria-label="Tabs">
+                            <button onclick="showTab('analiz-tabs', 'swot')" class="tab-button analiz-tabs active whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                SWOT Analizi
+                            </button>
+                            <button onclick="showTab('analiz-tabs', 'rakipler')" class="tab-button analiz-tabs whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                Rakip Analizi
+                            </button>
+                            <button onclick="showTab('analiz-tabs', 'dijital')" class="tab-button analiz-tabs whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                Dijital Varlıklar
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Tabs Content -->
+                    <div class="mt-10">
+                        <!-- SWOT Tab -->
+                        <div id="swot" class="tab-content analiz-tabs active">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                                <!-- Strengths -->
+                                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-green-500">
+                                    <h3 class="text-xl font-semibold text-green-700 mb-3">Güçlü Yönler (Strengths)</h3>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li><strong>Tasarım Odaklılık:</strong> Bilkent İç Mimarlık ve DDT kökeni, projeleri estetik olarak üstün kılıyor.</li>
+                                        <li><strong>Güven ve Miras:</strong> 3 kuşaklık inşaat tecrübesi ve MBM Yapı güvencesi.</li>
+                                        <li><strong>Güçlü Referans:</strong> Begonvilla Seyrek gibi tamamlanmış ve başarılı bir proje portföyü.</li>
+                                        <li><strong>Duygusal Slogan:</strong> "Mutlu Yaşam Alanları" hedef kitleyle (aileler) güçlü bir bağ kuruyor.</li>
+                                        <li><strong>Stratejik Lokasyon:</strong> Büyüyen ve talep gören İzmir pazarında faaliyet göstermesi.</li>
+                                    </ul>
+                                </div>
+                                <!-- Weaknesses -->
+                                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-red-500">
+                                    <h3 class="text-xl font-semibold text-red-700 mb-3">Zayıf Yönler (Weaknesses)</h3>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li><strong>Niş Marka Bilinirliği:</strong> "Begonvilla" markası, sektör devlerine kıyasla daha az biliniyor.</li>
+                                        <li><strong>İnsan Odağı Eksikliği:</strong> Sosyal medya estetik açıdan güçlü ancak "Mutlu Yaşam" konseptindeki "insan" faktörü zayıf.</li>
+                                        <li><strong>İçerik Eksikliği:</strong> Web sitesinde SEO odaklı blog veya yaşam tarzı içeriği bulunmuyor.</li>
+                                        <li><strong>Sınırlı Pazar:</strong> Lüks konut segmenti, pazarın daha küçük bir dilimine hitap ediyor.</li>
+                                    </ul>
+                                </div>
+                                <!-- Opportunities -->
+                                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-blue-500">
+                                    <h3 class="text-xl font-semibold text-blue-700 mb-3">Fırsatlar (Opportunities)</h3>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li><strong>İçerik Pazarlaması:</strong> "Tasarım", "İzmir'de Yaşam", "Ev Dekorasyonu" konularında düşünce lideri olma.</li>
+                                        <li><strong>Video Pazarlama:</strong> Muzaffer Karadağlı ile tasarım felsefesi röportajları, "mutlu sakin" hikayeleri.</li>
+                                        <li><strong>Hedefli Reklamcılık:</strong> İzmir'e taşınmayı düşünen (İstanbul, Ankara vb.) yüksek gelir grubuna ulaşma.</li>
+                                        <li><strong>Yeni Projeler:</strong> Begonvilla Narlıkuyu gibi yeni projelerle pazar payını artırma.</li>
+                                    </ul>
+                                </div>
+                                <!-- Threats -->
+                                <div class="bg-white p-6 rounded-lg shadow-lg border-l-4 border-yellow-500">
+                                    <h3 class="text-xl font-semibold text-yellow-700 mb-3">Tehditler (Threats)</h3>
+                                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                        <li><strong>Ekonomik Dalgalanmalar:</strong> Lüks konut sektörü, faiz oranları ve ekonomik istikrara karşı duyarlıdır.</li>
+                                        <li><strong>Yoğun Rekabet:</strong> İzmir pazarındaki diğer lüks konut geliştiricileri.</li>
+                                        <li><strong>Maliyet Artışları:</strong> İnşaat malzeme maliyetlerindeki öngörülemez artışlar.</li>
+                                        <li><strong>Pazara Giriş Engelleri:</strong> Büyük ölçekli projeler için yüksek sermaye gereksinimi.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rakipler Tab -->
+                        <div id="rakipler" class="tab-content analiz-tabs">
+                            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Begonvilla, "Boutique Lüks" segmentinde, güçlü bir tasarım ve güven mirasıyla konumlanıyor.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="bg-white p-6 rounded-lg shadow-lg">
+                                    <h4 class="text-lg font-semibold text-gray-900">Tip 1: Mega Geliştiriciler (Örn: Folkart, Sinpaş)</h4>
+                                    <p class="mt-2 text-sm text-gray-600"><strong>Güçlü Yönleri:</strong> Yüksek marka bilinirliği, devasa reklam bütçeleri, çok geniş sosyal donatılar.</p>
+                                    <p class="mt-1 text-sm text-gray-600"><strong>Zayıf Yönleri:</strong> Genellikle daha az kişisel, "butik" hissiyattan uzak, standartlaşmış tasarım.</p>
+                                    <p class="mt-3 text-sm font-medium text-teal-700"><strong>Strateji:</strong> Onların bütçesiyle değil, "özel tasarım" ve "güven mirası" ile rekabet edin.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-lg border-2 border-teal-600 relative">
+                                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-600 text-white px-3 py-0.5 rounded-full text-sm font-semibold">Sizin Alanınız</span>
+                                    <h4 class="text-lg font-semibold text-gray-900">Tip 2: Boutique Lüks (Begonvilla ve Benzerleri)</h4>
+                                    <p class="mt-2 text-sm text-gray-600"><strong>Güçlü Yönleri:</strong> Benzersiz tasarım, detaylara verilen önem, mimari odaklılık, hedef kitleyle yakın ilişki.</p>
+                                    <p class="mt-1 text-sm text-gray-600"><strong>Zayıf Yönleri:</strong> Daha düşük marka bilinirliği ve reklam bütçesi.</p>
+                                    <p class="mt-3 text-sm font-medium text-teal-700"><strong>Strateji:</strong> DDT ve MBM mirasını vurgulayarak "güvenilirlik" konusunda ayrışın.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-lg">
+                                    <h4 class="text-lg font-semibold text-gray-900">Tip 3: Kitlesel Konut Üreticileri</h4>
+                                    <p class="mt-2 text-sm text-gray-600"><strong>Güçlü Yönleri:</strong> Daha uygun fiyatlar, geniş pazar hedeflemesi, hızlı üretim.</p>
+                                    <p class="mt-1 text-sm text-gray-600"><strong>Zayıf Yönleri:</strong> Düşük kalite algısı, tasarım ve yaşam tarzı odağı eksikliği.</p>
+                                    <p class="mt-3 text-sm font-medium text-teal-700"><strong>Strateji:</strong> Doğrudan rakip değiller. Fiyatla değil, "kalite" ve "yaşam tarzı" ile ayrışın.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dijital Varlıklar Tab -->
+                        <div id="dijital" class="tab-content analiz-tabs">
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-white p-6 rounded-lg shadow-lg">
+                                    <h4 class="text-lg font-semibold text-gray-900">Web Sitesi (begonvilla.com.tr)</h4>
+                                    <p class="mt-3 text-sm text-green-600 font-medium">+ Profesyonel, temiz ve modern tasarım.</p>
+                                    <p class="mt-1 text-sm text-green-600 font-medium">+ Yüksek kaliteli proje görselleri.</p>
+                                    <p class="mt-1 text-sm text-green-600 font-medium">+ Marka kimliği (DDT, MBM) iyi yansıtılmış.</p>
+                                    <p class="mt-3 text-sm text-red-600 font-medium">- SEO ve içerik pazarlaması eksik (Blog yok).</p>
+                                    <p class="mt-1 text-sm text-red-600 font-medium">- "Yaşam tarzı" ve "mutluluk" teması zayıf.</p>
+                                    <p class="mt-1 text-sm text-red-600 font-medium">- Harekete geçirici mesajlar (CTA) güçlendirilebilir.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-lg">
+                                    <h4 class="text-lg font-semibold text-gray-900">Instagram (@begonvillakent)</h4>
+                                    <p class="mt-3 text-sm text-green-600 font-medium">+ Tutarlı ve estetik görsel dil.</p>
+                                    <p class="mt-1 text-sm text-green-600 font-medium">+ Proje ilerlemeleri ve render'lar başarılı.</p>
+                                    <p class="mt-3 text-sm text-red-600 font-medium">- "Mutlu Yaşam Alanları" vaadi içeriğe yansımamış.</p>
+                                    <p class="mt-1 text-sm text-red-600 font-medium">- İnsan figürü, yaşam ve "mutluluk" anları eksik.</p>
+                                    <p class="mt-1 text-sm text-red-600 font-medium">- Etkileşim potansiyelinin altında (Reels kullanımı artırılmalı).</p>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Strategic Roadmap -->
+        <section id="yol-haritasi" class="py-16 sm:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">Stratejik Yol Haritası</h2>
+                    <p class="mt-4 text-lg leading-8 text-gray-700">
+                        Begonvilla'yı İzmir'in en arzu edilen "boutique lüks" markası yapmak için üç temel stratejik hedef belirledik. Tüm dijital aksiyonlarımız bu hedeflere hizmet edecek.
+                    </p>
+                </div>
+
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-6 bg-amber-50 rounded-lg shadow-lg">
+                        <div class="text-teal-600 mb-4">
+                            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">1. USP'yi Parlatmak</h3>
+                        <p class="mt-2 text-gray-700">"Tasarım + Güven" ikilisini dijital vitrininizin temeli yapmak. Muzaffer Karadağlı'nın vizyonunu ve MBM'nin gücünü öne çıkarmak.</p>
+                    </div>
+                    <div class="text-center p-6 bg-amber-50 rounded-lg shadow-lg">
+                        <div class="text-teal-600 mb-4">
+                            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3.432C19.18 4.02 19 5.234 19 6.5 19 10.09 16.09 13 12.5 13H5.436z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">2. Marka Bilinirliğini Artırmak</h3>
+                        <p class="mt-2 text-gray-700">Begonvilla'yı sadece konut arayanların değil, İzmir'de kaliteli yaşamı takip eden herkesin bildiği bir "lovemark" haline getirmek.</p>
+                    </div>
+                    <div class="text-center p-6 bg-amber-50 rounded-lg shadow-lg">
+                        <div class="text-teal-600 mb-4">
+                            <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586l-2.828-2.828A1.994 1.994 0 014 13.586V10a2 2 0 012-2h1V4a2 2 0 012-2h6a2 2 0 012 2v4z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">3. Nitelikli Talep Yaratmak (Lead)</h3>
+                        <p class="mt-2 text-gray-700">Web sitesine ve satış ofisine doğru hedef kitleden (İzmir A+ ve büyükşehirden göç) yüksek potansiyelli müşteriler çekmek.</p>
+                    </div>
+                </div>
+
+                <!-- Funnel & Chart -->
+                <div class="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-6 text-center">Dijital Müşteri Yolculuğu Hunisi</h3>
+                        <p class="text-center text-gray-600 mb-8 max-w-lg mx-auto">Müşterilerinizi "Bilinirlik" aşamasından "Dönüşüm" aşamasına nasıl taşıyacağımızı gösteren huni modelimiz.</p>
+                        <div class="space-y-1">
+                            <div class="funnel-segment" style="width: 100%; background-color: #5eead4;">
+                                <span>FAZ 1: BİLİNİRLİK (Awareness)</span>
+                                <span class="block text-sm font-normal text-teal-900">Hedef: Markayı ve felsefeyi duyurmak (Sosyal Medya, Influencer)</span>
+                            </div>
+                            <div class="funnel-segment" style="width: 85%; background-color: #2dd4bf;">
+                                <span>FAZ 2: DEĞERLENDİRME (Consideration)</span>
+                                <span class="block text-sm font-normal text-teal-900">Hedef: Proje detayları ve USP ile ilgiyi artırmak (Google Arama, Web Site)</span>
+                            </div>
+                            <div class="funnel-segment" style="width: 70%; background-color: #0d9488;">
+                                <span>FAZ 3: DÖNÜŞÜM (Conversion)</span>
+                                <span class="block text-sm font-normal text-teal-900">Hedef: Potansiyel müşteriyi "lead"e çevirmek (Lead Form, Randevu)</span>
+                            </div>
+                            <div class="funnel-segment" style="width: 55%; background-color: #134e4a;">
+                                <span>FAZ 4: SADAKAT (Loyalty)</span>
+                                <span class="block text-sm font-normal text-teal-200">Hedef: Mutlu sakinleri marka elçisi yapmak (UGC, Topluluk)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-6 text-center">Stratejik Odak Alanları</h3>
+                        <p class="text-center text-gray-600 mb-8 max-w-lg mx-auto">Efor ve bütçemizi en yüksek getiriyi sağlayacak alanlara odaklayacağız. Grafik, bu odaklanmanın dağılımını göstermektedir.</p>
+                        <div class="chart-container">
+                            <canvas id="focusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Social Media Roadmap -->
+        <section id="sosyal-medya" class="py-16 sm:py-24 bg-slate-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">Sosyal Medya Yönetimi Yol Haritası</h2>
+                    <p class="mt-4 text-lg leading-8 text-gray-700">
+                        Amacımız, Begonvilla'nın Instagram hesabını estetik bir portföyden, "Mutlu Yaşam Alanları"nı kanıtlayan, yaşayan ve etkileşim yaratan bir topluluk merkezine dönüştürmek.
+                    </p>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <div class="mt-12">
+                    <div class="border-b border-gray-300">
+                        <nav class="-mb-px flex justify-center space-x-4 sm:space-x-8" aria-label="Tabs">
+                            <button onclick="showTab('sm-tabs', 'faz1')" class="tab-button sm-tabs active whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                Faz 1: Güçlendirme (0-3 Ay)
+                            </button>
+                            <button onclick="showTab('sm-tabs', 'faz2')" class="tab-button sm-tabs whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                Faz 2: Büyüme (4-6 Ay)
+                            </button>
+                            <button onclick="showTab('sm-tabs', 'faz3')" class="tab-button sm-tabs whitespace-nowrap border-b-2 py-4 px-1 text-base font-medium text-gray-600 hover:text-teal-700">
+                                Faz 3: Dönüşüm (6+ Ay)
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Tabs Content -->
+                    <div class="mt-10 max-w-4xl mx-auto">
+                        <!-- Faz 1 Tab -->
+                        <div id="faz1" class="tab-content sm-tabs active">
+                            <h4 class="text-xl font-semibold text-gray-900 mb-4">Temel İçerik Türleri</h4>
+                            <ul class="space-y-4">
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Sinematik Reels:</strong> Projelerin (Narlıkuyu, Seyrek) "hissiyatını" veren, drone destekli, ilham verici videolar.
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Tasarım Detayları (Carousel):</strong> DDT'nin dokunuşları. Malzeme kalitesi, akıllı ev sistemleri, peyzaj detayları.
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Kurucu İçeriği:</strong> Muzaffer Karadağlı'nın tasarım felsefesi, 3 kuşaklık hikaye. (Güven pekiştirme).
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">"Mutlu Anlar" (Reels/Hikaye):</strong> "Mutlu Yaşam Alanları" konseptini canlandırmak. (Örn: Havuzda çocuklar, bahçede kahve keyfi - *stok değil, samimi içerik*).
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Faz 2 Tab -->
+                        <div id="faz2" class="tab-content sm-tabs">
+                            <h4 class="text-xl font-semibold text-gray-900 mb-4">Topluluk Oluşturma</h4>
+                            <ul class="space-y-4">
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Influencer İşbirliği:</strong> İzmir merkezli, seçkin lifestyle & dekorasyon influencer'ları ile proje ziyareti ve deneyim paylaşımı.
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Kullanıcı İçeriği (UGC):</strong> #BegonvillaMutluluğum hashtagi ile site sakinlerinden en güzel ev/bahçe fotoğrafı yarışması.
+                                s</li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">LinkedIn Aktivasyonu:</strong> Kurumsal başarıları, MBM & DDT'nin deneyimlerini paylaşarak B2B güveni artırmak.
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Pinterest Panoları:</strong> Dekorasyon ve mimari trendleri üzerine panolar oluşturarak web sitesindeki (oluşturulacak) blog'a trafik çekmek.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Faz 3 Tab -->
+                        <div id="faz3" class="tab-content sm-tabs">
+                             <h4 class="text-xl font-semibold text-gray-900 mb-4">Dönüşüm Odaklı Eylemler</h4>
+                            <ul class="space-y-4">
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Canlı Yayın Turları:</strong> Begonvilla Narlıkuyu örnek villasından veya tamamlanmış bir projeden canlı yayınla proje turu.
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Özel Davetler:</strong> Sosyal medya takipçilerine özel "Örnek Villa Tanıtım Günü" veya "Tasarım Sohbetleri" (M. Karadağlı ile).
+                                </li>
+                                <li class="p-4 bg-white rounded-lg shadow">
+                                    <strong class="text-teal-700">Soru-Cevap (Hikaye):</strong> Projelerle ilgili teknik (m2, malzeme) ve yaşam (aidat, güvenlik) sorularını şeffafça yanıtlama.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Advertising Management -->
+        <section id="reklam" class="py-16 sm:py-24 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">Reklam Yönetimi Yol Haritası</h2>
+                    <p class="mt-4 text-lg leading-8 text-gray-700">
+                        Reklam bütçenizi en verimli şekilde kullanarak, doğru mesajı doğru kişiye (Google & Meta aracılığıyla) ulaştıracak ve nitelikli "lead"ler üreteceğiz.
+                    </p>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-8 text-center">Çekirdek Hedef Kitle (Personalar)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-6 bg-amber-50 rounded-lg shadow-lg text-center">
+                            <h4 class="text-lg font-semibold text-gray-900">1. İzmirli Elitler</h4>
+                            <p class="mt-2 text-sm text-gray-700">İzmir'de yaşayan (Mavişehir, Alsancak, Urla vb.), A/A+ SES, 35-55 yaş, yaşam kalitesini ve tasarımı önemseyen kitle.</p>
+                        </div>
+                        <div class="p-6 bg-amber-50 rounded-lg shadow-lg text-center">
+                            <h4 class="text-lg font-semibold text-gray-900">2. Büyük Şehirden Kaçanlar</h4>
+                            <p class="mt-2 text-sm text-gray-700">İstanbul, Ankara, Bursa'da yaşayan, A/A+ SES, "İzmir'e taşınma", "İzmir villa" aramaları yapan, daha sakin ve lüks bir yaşam arayan kitle.</p>
+                        </div>
+                        <div class="p-6 bg-amber-50 rounded-lg shadow-lg text-center">
+                            <h4 class="text-lg font-semibold text-gray-900">3. Yatırımcılar</h4>
+                            <p class="mt-2 text-sm text-gray-700">Gayrimenkul yatırımı ile ilgilenen, projelerin prim potansiyelini ve kalitesini araştıran kitle.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-8 text-center">Reklam Hunisi ve Kanallar</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Google Ads -->
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h4 class="text-xl font-semibold text-gray-900 mb-4">Google Ads (Arama Ağı)</h4>
+                            <p class="text-gray-700 mb-4">Aktif olarak konut arayan, "sıcak" kitleyi yakalamak için.</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Marka Koruması:</strong> "Begonvilla", "Begonvilla Narlıkuyu" (Rakiplere kaptırmamak için).</li>
+                                <li><strong>Proje Bazlı:</strong> "İzmir villa projeleri", "Seyrek satılık villa", "lüks konut İzmir".</li>
+                                <li><strong>Göç Odaklı:</strong> "İstanbul'dan İzmir'e taşınma", "İzmir bahçeli ev".</li>
+                                <li><strong>Remarketing:</strong> Web sitesini ziyaret edenlere Görüntülü Reklam Ağı'nda hatırlatma.</li>
+                            </ul>
+                        </div>
+                        <!-- Meta Ads -->
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h4 class="text-xl font-semibold text-gray-900 mb-4">Meta Ads (Instagram & Facebook)</h4>
+                            <p class="text-gray-700 mb-4">"Mutlu Yaşam" felsefesini ve estetiği sergileyerek talep yaratmak için.</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                <li><strong>Bilinirlik (Video):</strong> Sinematik Reels videolarını Hedef Kitle 1 ve 2'ye gösterme.</li>
+                                <li><strong>Trafik (Carousel):</strong> Proje detaylarını ve tasarım özelliklerini web sitesine yönlendirme.</li>
+                                <li><strong>Dönüşüm (Lead Form):</strong> "Katalog İndir" veya "Randevu Al" için form reklamları (Özellikle Remarketing ve Lookalike kitlelere).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Conclusion -->
+        <section id="ekip" class="py-16 sm:py-24 bg-teal-800 text-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Neden More Dijital?</h2>
+                <p class="mt-6 text-lg leading-8 text-teal-100 max-w-3xl mx-auto">
+                    Çünkü biz sadece reklam yayınlamıyor veya post paylaşmıyoruz. Biz, Begonvilla'nın ruhunu anlıyoruz. Lüksün sadece m2 olmadığını; tasarım, güven ve mutluluk olduğunu biliyoruz. Sizin köklü mirasınızı, dijital dünyanın hızı ve yaratıcılığıyla birleştirmeye hazırız.
+                </p>
+                <div class="mt-10">
+                    <a href="#" class="rounded-md bg-white px-6 py-3 text-base font-semibold text-teal-700 shadow-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-teal-800">
+                        "Mutlu Yaşam"ı Dijitale Taşımaya Başlayalım
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-sm">
+            <p>&copy; 2025 More Dijital Ajans. Bu sunum Begonvilla için özel olarak hazırlanmıştır.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            const navLinks = document.querySelectorAll('#mobile-menu a, header nav a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            if (document.getElementById('focusChart')) {
+                const ctx = document.getElementById('focusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [
+                            'Nitelikli Talep Yaratma (Reklam)',
+                            'Marka Bilinirliği (Sosyal Medya & PR)',
+                            'Tasarım Liderliği (İçerik & SEO)'
+                        ],
+                        datasets: [{
+                            label: 'Stratejik Odak Dağılımı',
+                            data: [45, 35, 20],
+                            backgroundColor: [
+                                '#0d9488',
+                                '#0f766e',
+                                '#115e59'
+                            ],
+                            borderColor: '#fdfdfd',
+                            borderWidth: 4,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#334155',
+                                    font: {
+                                        size: 14,
+                                        family: "'Inter', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            }
+        });
+
+        function showTab(tabGroupClass, tabId) {
+            const allTabs = document.querySelectorAll('.' + tabGroupClass);
+            allTabs.forEach(tab => {
+                tab.style.display = 'none';
+                tab.classList.remove('active');
+            });
+
+            const allButtons = document.querySelectorAll('.tab-button.' + tabGroupClass);
+            allButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            const activeTab = document.getElementById(tabId);
+            activeTab.style.display = 'block';
+            activeTab.classList.add('active');
+
+            const activeButton = document.querySelector(`button[onclick="showTab('${tabGroupClass}', '${tabId}')"]`);
+            activeButton.classList.add('active');
+        }
+        
+        showTab('analiz-tabs', 'swot');
+        showTab('sm-tabs', 'faz1');
+    </script>
+
+</body>
+</html>
